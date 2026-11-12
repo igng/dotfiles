@@ -13,7 +13,7 @@
 
   "mounts": [
     "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind",
-    "source=${localEnv:HOME}/devcontainers/template/.devcontainer/setup-dotfiles.sh,target=/tmp/setup-dotfiles.sh,type=bind,readonly"
+    "source=${localEnv:HOME}/dotfiles/devcontainer_example/.devcontainer/setup-dotfiles.sh,target=/tmp/setup-dotfiles.sh,type=bind,readonly"
   ],
   "remoteEnv": {
     "SSH_AUTH_SOCK": "/ssh-agent"
