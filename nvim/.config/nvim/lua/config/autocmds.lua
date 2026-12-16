@@ -69,3 +69,6 @@ vim.api.nvim_create_autocmd("QuickFixCmdPost", {
     pattern = "make",
     command = "cwindow",
 })
+
+-- Explorer at startup, with Neogit below it inside a git repo.
+require("config.git_sidebar").setup()
