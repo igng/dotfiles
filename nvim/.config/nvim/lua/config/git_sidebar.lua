@@ -128,23 +128,43 @@ function M.startup()
 	end
 end
 
---- Toggle the explorer. Snacks always opens it as a full-height column at the
---- left edge, so with Neogit in the sidebar, rebuild the layout instead:
---- explorer on top, Neogit below.
+-- Close Neogit's window through its status buffer, which keeps the folds and
+-- cursor for the next open.
+local function close_neogit(win)
+	local instance = require("neogit.buffers.status").instance(vim.fn.getcwd(win))
+	if instance and instance.buffer and instance.buffer.handle == vim.api.nvim_win_get_buf(win) then
+		instance:close()
+	else
+		pcall(vim.api.nvim_win_close, win, true)
+	end
+end
+
+--- Toggle the whole left column: explorer and Neogit together. Either one
+--- open closes both. Snacks alone opens the explorer as a full-height column
+--- at the left edge, so open the column like at startup: explorer on top,
+--- Neogit below when inside a git repo.
 ---@param explorer_opts? table passed to Snacks.explorer()
 function M.toggle_explorer(explorer_opts)
 	local picker = Snacks.picker.get({ source = "explorer" })[1]
-	if picker then
-		picker:close()
+	local neo = neogit_win()
+
+	if picker or neo then
+		if picker then
+			picker:close()
+		end
+		if neo then
+			close_neogit(neo)
+		end
 		return
 	end
 
-	if not neogit_win() then
-		Snacks.explorer(explorer_opts)
-		return
+	local cwd = explorer_opts and explorer_opts.cwd or vim.fn.getcwd()
+	if vim.fs.root(cwd, ".git") then
+		M.open({ cwd = cwd, explorer = explorer_opts })
+	else
+		open_explorer(explorer_opts)
 	end
 
-	M.open({ explorer = explorer_opts })
 	-- Like Snacks.explorer(): focus the explorer.
 	picker = explorer()
 	if picker then
