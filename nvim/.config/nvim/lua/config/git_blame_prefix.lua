@@ -7,6 +7,9 @@ local blame_hashes = {}
 local update_ids = {}
 local PENDING = "pending"
 
+-- Whether the label is shown: toggled with <leader>gb.
+local enabled = true
+
 local LABEL_WIDTH = #"[xxxxxxxx]"
 
 -- Redraw the label in the buffer's windows. Neovim measures the status
@@ -14,6 +17,14 @@ local LABEL_WIDTH = #"[xxxxxxxx]"
 -- space behind: setting the option again makes it measure anew.
 local function refresh(bufnr)
 	for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+		local value = vim.api.nvim_get_option_value("statuscolumn", { win = win })
+		vim.api.nvim_set_option_value("statuscolumn", value, { win = win, scope = "local" })
+	end
+end
+
+-- Redraw the label in every window, as refresh() does for one buffer.
+local function refresh_all()
+	for _, win in ipairs(vim.api.nvim_list_wins()) do
 		local value = vim.api.nvim_get_option_value("statuscolumn", { win = win })
 		vim.api.nvim_set_option_value("statuscolumn", value, { win = win, scope = "local" })
 	end
@@ -28,7 +39,8 @@ end
 function M.update(bufnr)
 	bufnr = bufnr or vim.api.nvim_get_current_buf()
 
-	if not vim.api.nvim_buf_is_valid(bufnr) then
+	-- Hidden label: no need to ask git, the next toggle blames anew.
+	if not enabled or not vim.api.nvim_buf_is_valid(bufnr) then
 		return
 	end
 
@@ -160,7 +172,7 @@ function M.statuscolumn()
 	local bufnr = vim.api.nvim_win_get_buf(winid)
 	local lnum = vim.v.lnum
 
-	local hashes = blame_hashes[bufnr]
+	local hashes = enabled and blame_hashes[bufnr] or nil
 
 	local winopt = vim.wo[winid]
 
@@ -194,6 +206,29 @@ function M.statuscolumn()
 	-- %s preserves the native sign column (including Gitsigns).
 	return string.format("%s%s %%s ", label, number)
 end
+
+-- Show or hide the label. Shown again, it blames the visible buffers anew:
+-- they may have changed while it was hidden.
+function M.toggle()
+	enabled = not enabled
+
+	if enabled then
+		local seen = {}
+
+		for _, win in ipairs(vim.api.nvim_list_wins()) do
+			local bufnr = vim.api.nvim_win_get_buf(win)
+
+			if not seen[bufnr] then
+				seen[bufnr] = true
+				M.update(bufnr)
+			end
+		end
+	end
+
+	refresh_all()
+end
+
+vim.keymap.set("n", "<leader>gb", M.toggle, { desc = "Toggle git blame label" })
 
 -- Refresh blame when entering or saving a buffer.
 vim.api.nvim_create_autocmd({

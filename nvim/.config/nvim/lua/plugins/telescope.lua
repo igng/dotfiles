@@ -29,8 +29,13 @@ return {
             },
             {
                 "<leader>fh",
-                "<cmd>Telescope help tags<CR>",
+                "<cmd>Telescope help_tags<CR>",
                 desc = "Help tags",
+            },
+            {
+                "<leader>fk",
+                "<cmd>Telescope keymaps<CR>",
+                desc = "Search keymaps",
             },
         },
 
