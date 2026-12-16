@@ -15,7 +15,7 @@ return {
 				sources = {
 					explorer = {
 						-- Left column: 30% of the editor width.
-						layout = { layout = { width = 0.3, min_width = 30 } },
+						layout = { layout = { width = 0.2, min_width = 30 } },
 					},
 				},
 			},
