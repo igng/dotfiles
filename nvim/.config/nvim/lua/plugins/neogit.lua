@@ -15,6 +15,13 @@ return {
 				end,
 				desc = "Git status (below explorer)",
 			},
+			{
+				"<leader>gz",
+				function()
+					require("config.git_sidebar").toggle_zoom()
+				end,
+				desc = "Toggle Neogit fullscreen",
+			},
 		},
 		init = function()
 			-- Open vertical splits on the left.

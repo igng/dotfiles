@@ -172,6 +172,100 @@ function M.toggle_explorer(explorer_opts)
 	end
 end
 
+-- Neogit fullscreen, in a tab of its own: see M.toggle_zoom().
+---@type { tab: integer, origin: integer, cwd: string, focus?: boolean }?
+local zoom
+
+-- A window of the current tab to edit files in: the previous window if it is
+-- one, else the first. Not the explorer, Neogit or another special window.
+local function editor_win()
+	local _, root = explorer()
+	local wins = { vim.fn.win_getid(vim.fn.winnr("#")) }
+	vim.list_extend(wins, vim.api.nvim_tabpage_list_wins(0))
+	for _, win in ipairs(wins) do
+		if
+			vim.api.nvim_win_is_valid(win)
+			and win ~= root
+			and vim.api.nvim_win_get_config(win).relative == ""
+			and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+		then
+			return win
+		end
+	end
+end
+
+--- Toggle Neogit between fullscreen, in a tab of its own, and the column
+--- below the explorer. Leaving the fullscreen tab in any way (this toggle,
+--- q, opening a file with <CR>) puts Neogit back below the explorer, if the
+--- explorer is still open.
+function M.toggle_zoom()
+	if zoom and vim.api.nvim_tabpage_is_valid(zoom.tab) then
+		if vim.api.nvim_get_current_tabpage() ~= zoom.tab then
+			-- Zoomed, but from another tab: go there.
+			vim.api.nvim_set_current_tabpage(zoom.tab)
+			return
+		end
+		zoom.focus = true
+		local win = neogit_win()
+		if win then
+			close_neogit(win)
+		else
+			vim.cmd("tabclose")
+		end
+		return
+	end
+
+	local win = neogit_win()
+	local cwd = win and vim.fn.getcwd(win) or vim.fn.getcwd()
+	local origin = vim.api.nvim_get_current_tabpage()
+
+	-- Leaving the tab, Neogit opens files in the current window of this one:
+	-- make it an editor window, not the explorer.
+	local editor = editor_win()
+	if editor then
+		vim.api.nvim_set_current_win(editor)
+	end
+
+	if win then
+		close_neogit(win)
+	end
+
+	-- close_neogit() closes the window on the next tick: open after that.
+	vim.schedule(function()
+		require("neogit").open({ kind = "tab", cwd = cwd })
+		local tab = vim.api.nvim_get_current_tabpage()
+		if tab ~= origin then
+			zoom = { tab = tab, origin = origin, cwd = cwd }
+		end
+	end)
+end
+
+-- The fullscreen tab was closed: back to its origin tab, with Neogit below
+-- the explorer again. The focus stays where it was, so a file opened from
+-- Neogit lands in the editor, unless the toggle closed it: then Neogit.
+local function unzoom()
+	if not zoom or vim.api.nvim_tabpage_is_valid(zoom.tab) then
+		return
+	end
+	local z = zoom
+	zoom = nil
+
+	if vim.api.nvim_tabpage_is_valid(z.origin) then
+		vim.api.nvim_set_current_tabpage(z.origin)
+	end
+
+	local _, root = explorer()
+	if not root or vim.api.nvim_win_get_tabpage(root) ~= vim.api.nvim_get_current_tabpage() or neogit_win() then
+		return
+	end
+
+	local cur = vim.api.nvim_get_current_win()
+	M.open({ cwd = z.cwd })
+	if not z.focus and vim.api.nvim_win_is_valid(cur) then
+		vim.api.nvim_set_current_win(cur)
+	end
+end
+
 --- <C-w>h/j/k/l that treats the explorer as a window. Its split is not
 --- focusable and its list is a float, so plain wincmd skips it.
 ---@param dir "h"|"j"|"k"|"l"
@@ -216,6 +310,14 @@ function M.setup()
 		group = group,
 		callback = function()
 			vim.g.git_sidebar_stdin = true
+		end,
+	})
+	vim.api.nvim_create_autocmd("TabClosed", {
+		group = group,
+		callback = function()
+			-- Before Neogit's own scheduled file open, which then lands in the
+			-- window unzoom() leaves focused.
+			vim.schedule(unzoom)
 		end,
 	})
 	vim.api.nvim_create_autocmd("VimEnter", {
