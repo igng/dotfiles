@@ -59,8 +59,15 @@ return {
                 layout_strategy = "horizontal",
                 sorting_strategy = "ascending",
 
+                -- Show filename before directory path
+                path_display = { "filename_first" },
+
                 layout_config = {
                     prompt_position = "top",
+                    horizontal = {
+                        preview_width = 0.45,
+                        width = 0.95,
+                    },
                 },
 
                 mappings = {
