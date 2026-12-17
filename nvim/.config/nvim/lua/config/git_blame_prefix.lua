@@ -203,6 +203,15 @@ function M.statuscolumn()
 		label = string.format("%%#%s#[%s]%%* ", hl, hash)
 	end
 
+	-- Wrapped (virtnum > 0) and virtual (virtnum < 0) rows are not lines of
+	-- their own: blank, like the native number column, keeping the width.
+	if vim.v.virtnum ~= 0 then
+		number = string.rep(" ", #number)
+		if label ~= "" then
+			label = string.rep(" ", LABEL_WIDTH + 1)
+		end
+	end
+
 	-- %s preserves the native sign column (including Gitsigns).
 	return string.format("%s%s %%s ", label, number)
 end

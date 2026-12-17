@@ -7,11 +7,103 @@ local function fugitive_win()
 	end
 end
 
+-- Cheat sheet listed below the git status: a heading, then its keys.
+-- g? still opens fugitive's full list of keys.
+local cheatsheet = {
+	{
+		"Stage",
+		{ "s", "stage" },
+		{ "u", "unstage" },
+		{ "-", "stage or unstage" },
+		{ "X", "discard changes" },
+	},
+	{
+		"Review",
+		{ "=", "inline diff" },
+		{ "dv", "side-by-side diff" },
+		{ "<CR>", "open file" },
+	},
+	{
+		"Commit",
+		{ "cc", "commit" },
+		{ "ca", "amend last commit" },
+		{ "cw", "reword last commit" },
+		{ "czz", "stash changes" },
+	},
+	{
+		"Move",
+		{ ")", "next item" },
+		{ "(", "previous item" },
+		{ "gu", "go to unstaged" },
+		{ "gs", "go to staged" },
+	},
+	{
+		"Remote",
+		{ ",gp", "push" },
+		{ ",gP", "pull" },
+	},
+	{
+		"Other",
+		{ "g?", "all keys" },
+		{ "gq", "close" },
+	},
+}
+
+local hints_ns = vim.api.nvim_create_namespace("fugitive_cheatsheet")
+
+-- Draw the cheat sheet as virtual lines after the last line: not text of the
+-- buffer, so the status keys never act on it.
+local function show_cheatsheet(buf)
+	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype ~= "fugitive" then
+		return
+	end
+
+	-- Align the descriptions: pad every key to the longest one.
+	local key_width = 0
+	for _, group in ipairs(cheatsheet) do
+		for i = 2, #group do
+			key_width = math.max(key_width, #group[i][1])
+		end
+	end
+
+	local lines = {}
+	for _, group in ipairs(cheatsheet) do
+		table.insert(lines, { { "", "Normal" } })
+		table.insert(lines, { { group[1], "Title" } })
+		for i = 2, #group do
+			local key, what = group[i][1], group[i][2]
+			table.insert(lines, {
+				{ "  " .. key .. string.rep(" ", key_width - #key + 2), "Special" },
+				{ what, "Comment" },
+			})
+		end
+	end
+
+	vim.api.nvim_buf_clear_namespace(buf, hints_ns, 0, -1)
+	vim.api.nvim_buf_set_extmark(buf, hints_ns, vim.api.nvim_buf_line_count(buf) - 1, 0, {
+		virt_lines = lines,
+	})
+end
+
 return {
 	{
 		"tpope/vim-fugitive",
 		-- Eager: it detects the repo of each buffer as it is read.
 		lazy = false,
+		config = function()
+			-- Fugitive redraws the status (on open, stage, commit...) and
+			-- then fires FugitiveIndex: draw the cheat sheet again each time.
+			vim.api.nvim_create_autocmd("User", {
+				group = vim.api.nvim_create_augroup("FugitiveCheatsheet", { clear = true }),
+				pattern = "FugitiveIndex",
+				callback = function()
+					local buf = vim.api.nvim_get_current_buf()
+					vim.schedule(function()
+						show_cheatsheet(buf)
+					end)
+				end,
+			})
+		end,
 		keys = {
 			{
 				"<leader>gg",
