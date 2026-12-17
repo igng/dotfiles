@@ -16,6 +16,53 @@ return {
 				end,
 				desc = "Toggle inline git diff",
 			},
+			{
+				"]h",
+				function()
+					require("gitsigns").nav_hunk("next")
+				end,
+				desc = "Next hunk",
+			},
+			{
+				"[h",
+				function()
+					require("gitsigns").nav_hunk("prev")
+				end,
+				desc = "Previous hunk",
+			},
+			{
+				-- On a staged hunk, this unstages it. In visual mode, only
+				-- the selected lines.
+				"<leader>hs",
+				function()
+					if vim.fn.mode():match("[vV]") then
+						require("gitsigns").stage_hunk({ vim.fn.line("v"), vim.fn.line(".") })
+					else
+						require("gitsigns").stage_hunk()
+					end
+				end,
+				mode = { "n", "x" },
+				desc = "Stage/unstage hunk",
+			},
+			{
+				"<leader>hr",
+				function()
+					if vim.fn.mode():match("[vV]") then
+						require("gitsigns").reset_hunk({ vim.fn.line("v"), vim.fn.line(".") })
+					else
+						require("gitsigns").reset_hunk()
+					end
+				end,
+				mode = { "n", "x" },
+				desc = "Discard hunk changes",
+			},
+			{
+				"<leader>hp",
+				function()
+					require("gitsigns").preview_hunk_inline()
+				end,
+				desc = "Preview hunk",
+			},
 		},
 	},
 }

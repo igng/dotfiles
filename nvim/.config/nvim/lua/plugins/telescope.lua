@@ -37,6 +37,21 @@ return {
                 "<cmd>Telescope keymaps<CR>",
                 desc = "Search keymaps",
             },
+            {
+                "<leader>fo",
+                "<cmd>Telescope oldfiles<CR>",
+                desc = "Recent files",
+            },
+            {
+                "<leader>/",
+                "<cmd>Telescope current_buffer_fuzzy_find<CR>",
+                desc = "Search in buffer",
+            },
+            {
+                "<leader>gs",
+                "<cmd>Telescope git_status<CR>",
+                desc = "Changed files (git status)",
+            },
         },
 
         opts = {
@@ -50,9 +65,8 @@ return {
 
                 mappings = {
                     i = {
-                        ["<Esc>"] = function()
-                            require("telescope.actions").close()
-                        end,
+                        -- Close straight from insert mode, skipping normal mode.
+                        ["<Esc>"] = "close",
                     },
                 },
             },

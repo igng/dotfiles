@@ -7,8 +7,8 @@ local blame_hashes = {}
 local update_ids = {}
 local PENDING = "pending"
 
--- Whether the label is shown: toggled with <leader>gb.
-local enabled = true
+-- Whether the label is shown: off at startup, toggled with <leader>gb.
+local enabled = false
 
 local LABEL_WIDTH = #"[xxxxxxxx]"
 

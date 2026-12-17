@@ -5,40 +5,30 @@ return {
 		lazy = false,
 
 		opts = {
-			explorer = {
-				enabled = true,
-				replace_netrw = true,
-			},
-
-			picker = {
-				enabled = true,
-				sources = {
-					explorer = {
-						-- Left column: 30% of the editor width.
-						layout = { layout = { width = 0.2, min_width = 30 } },
-					},
-				},
-			},
-
 			notifier = {
 				enabled = true,
 			},
 		},
 
 		keys = {
+			-- A shell in a bottom split, to run git (or anything) without
+			-- leaving nvim. The same key hides it again, keeping the shell
+			-- and its history. <C-_> is what most terminals send for <C-/>.
 			{
-				"<leader>e",
+				"<C-/>",
 				function()
-					require("config.git_sidebar").toggle_explorer()
+					Snacks.terminal()
 				end,
-				desc = "File Explorer",
+				mode = { "n", "t" },
+				desc = "Toggle terminal",
 			},
 			{
-				"<leader>E",
+				"<C-_>",
 				function()
-					require("config.git_sidebar").toggle_explorer({ cwd = vim.uv.cwd() })
+					Snacks.terminal()
 				end,
-				desc = "Project Explorer",
+				mode = { "n", "t" },
+				desc = "which_key_ignore",
 			},
 		},
 	},
