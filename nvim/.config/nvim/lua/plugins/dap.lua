@@ -57,6 +57,36 @@ return {
 
 			dap.defaults.fallback.terminal_win_cmd = "50vsplit new"
 
+			-- C and C++: gdb 14+ speaks the Debug Adapter Protocol itself, so
+			-- no separate adapter (codelldb, cpptools) is needed.
+			dap.adapters.gdb = {
+				type = "executable",
+				command = "gdb",
+				args = { "--interpreter=dap", "--eval-command", "set print pretty on" },
+			}
+
+			dap.configurations.cpp = {
+				{
+					name = "Launch",
+					type = "gdb",
+					request = "launch",
+					program = function()
+						return vim.fn.input("Executable: ", vim.fn.getcwd() .. "/build/", "file")
+					end,
+					cwd = "${workspaceFolder}",
+				},
+				{
+					name = "Attach to process",
+					type = "gdb",
+					request = "attach",
+					pid = function()
+						return require("dap.utils").pick_process()
+					end,
+				},
+			}
+
+			dap.configurations.c = dap.configurations.cpp
+
 			vim.fn.sign_define("DapBreakpoint", {
 				text = "●",
 				texthl = "DiagnosticError",

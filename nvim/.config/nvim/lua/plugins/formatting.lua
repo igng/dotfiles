@@ -27,27 +27,27 @@ return {
                     return nil
                 end
 
+                -- C/C++ without a .clang-format: the project has no declared
+                -- style, and formatting would rewrite the whole file in LLVM
+                -- style. Checked here, not as a clang_format condition, so the
+                -- LSP fallback (clangd, also LLVM style) is skipped as well.
+                local ft = vim.bo[bufnr].filetype
+
+                if (ft == "c" or ft == "cpp")
+                    and not vim.fs.root(bufnr, { ".clang-format", "_clang-format" })
+                then
+                    return nil
+                end
+
                 return {
-                    timeout_ms = 500,
-                    lsp_fallback = true,
+                    -- Large files can take clang-format more than 500ms.
+                    timeout_ms = 2000,
+                    -- Format with the LSP when no formatter is set up.
+                    lsp_format = "fallback",
                 }
             end,
         },
-
-        config = function(_, opts)
-            local conform = require("conform")
-
-            conform.setup(opts)
-
-            vim.api.nvim_create_user_command("FormatToggle", function()
-                vim.b.disable_autoformat = not vim.b.disable_autoformat
-
-                if vim.b.disable_autoformat then
-                    vim.notify("Autoformat disabled for this buffer")
-                else
-                    vim.notify("Autoformat enabled for this buffer")
-                end
-            end, {})
-        end,
+        -- :FormatToggle lives in config/commands.lua: defined at startup,
+        -- not only once conform loads on the first save.
     },
 }

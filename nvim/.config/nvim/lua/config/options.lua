@@ -11,6 +11,9 @@ opt.mouse = "a"
 
 opt.clipboard = "unnamedplus"
 
+-- Search ignores case, unless the pattern has an uppercase letter
+-- (smartcase only works together with ignorecase).
+opt.ignorecase = true
 opt.smartcase = true
 
 opt.splitbelow = true
@@ -22,9 +25,10 @@ opt.cursorline = true
 
 opt.termguicolors = true
 
-opt.updatetime = 250
-
+-- Leaders here, the first file init.lua loads: a <leader> mapping takes the
+-- leader set when it is created, so it must be set before any mapping.
 vim.g.mapleader = ","
+vim.g.maplocalleader = "\\"
 
 vim.diagnostic.config({
     virtual_text = false,
@@ -38,7 +42,7 @@ vim.diagnostic.config({
 })
 
 -- Wait 500ms before triggering CursorHold
-vim.opt.updatetime = 500
+opt.updatetime = 500
 
 -- Automatically show diagnostics under the cursor
 vim.api.nvim_create_autocmd("CursorHold", {

@@ -64,6 +64,21 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    pattern = { "c", "cpp" },
+    callback = function()
+        -- errorformat for gcc and clang messages.
+        vim.cmd.compiler("gcc")
+
+        -- CMake project open from its root: :make builds the build/ tree.
+        -- Elsewhere :make keeps running plain make.
+        if vim.uv.fs_stat(vim.fs.joinpath(vim.fn.getcwd(), "CMakeLists.txt")) then
+            vim.opt_local.makeprg = "cmake --build build -j"
+        end
+    end,
+})
+
 vim.api.nvim_create_autocmd("QuickFixCmdPost", {
     group = group,
     pattern = "make",

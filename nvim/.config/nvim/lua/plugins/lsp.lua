@@ -1,14 +1,6 @@
 return {
 	{
-		"mason-org/mason.nvim",
-		opts = {
-			signature = {
-				enabled = true,
-			},
-		},
-	},
-
-	{
+		-- mason.nvim itself is set up in plugins/mason.lua.
 		"neovim/nvim-lspconfig",
 
 		dependencies = {
@@ -27,7 +19,14 @@ return {
 					"--background-index",
 					"--clang-tidy",
 					"--completion-style=detailed",
-					"--header-insertion=iwyu",
+					-- Large codebases have their own include conventions:
+					-- don't let completion insert #includes on its own.
+					"--header-insertion=never",
+					-- Keep preambles in RAM: faster reparsing, more memory.
+					"--pch-storage=memory",
+					-- For cross or custom compilers (e.g. in the devcontainer),
+					-- let clangd ask them for their system include paths:
+					-- "--query-driver=/usr/bin/g++,/opt/toolchains/**/bin/*",
 				},
 			})
 

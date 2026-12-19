@@ -43,6 +43,16 @@ return {
                 desc = "Recent files",
             },
             {
+                "<leader>fw",
+                "<cmd>Telescope grep_string<CR>",
+                desc = "Grep word under cursor",
+            },
+            {
+                "<leader>fr",
+                "<cmd>Telescope resume<CR>",
+                desc = "Resume last search",
+            },
+            {
                 "<leader>/",
                 "<cmd>Telescope current_buffer_fuzzy_find<CR>",
                 desc = "Search in buffer",
@@ -78,5 +88,15 @@ return {
                 },
             },
         },
+
+        config = function(_, opts)
+            local telescope = require("telescope")
+
+            telescope.setup(opts)
+
+            -- The compiled fzf sorter: much faster than the Lua one on large
+            -- file lists. Building it is not enough, it must be loaded.
+            telescope.load_extension("fzf")
+        end,
     },
 }

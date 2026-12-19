@@ -8,6 +8,11 @@ return {
 			notifier = {
 				enabled = true,
 			},
+			-- Huge files (generated code, amalgamations): turn off
+			-- Tree-sitter, LSP and other heavy features so editing stays fast.
+			bigfile = {
+				enabled = true,
+			},
 		},
 
 		keys = {
