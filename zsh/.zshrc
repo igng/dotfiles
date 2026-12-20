@@ -14,6 +14,16 @@ source $ZSH/oh-my-zsh.sh
 # Let Ctrl-S pass through to tmux
 bindkey -r '^S'
 
+# Carbonfox palette for the Linux console (tty2-6), matching nvim's colorscheme.
+# Must run before `exec tmux` below: tmux does not forward these sequences.
+# Slot 0 doubles as the console's default background, slot 7 as its foreground.
+if [[ "$TERM" == linux ]]; then
+    printf '\e]P0161616\e]P1ee5396\e]P225be6a\e]P308bdba'  # bg red green yellow
+    printf '\e]P478a9ff\e]P5be95ff\e]P633b1ff\e]P7f2f4f8'  # blue magenta cyan fg
+    printf '\e]P8484848\e]P9f16da6\e]PA46c880\e]PB2dc7c4'  # bright 8-11
+    printf '\e]PC8cb6ff\e]PDc8a5ff\e]PE52bdff\e]PFffffff'  # bright 12-15
+fi
+
 # Set up the prompt
 if command -v tmux &> /dev/null && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] && [[ ! "$TERM" =~ tmux ]] && [ -z "$TMUX" ]; then
      #exec tmux new-session -A -s main
