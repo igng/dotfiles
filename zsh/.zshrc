@@ -65,8 +65,12 @@ parse_git_branch() {
 autoload -U colors && colors
 setopt PROMPT_SUBST
 
+# Draw the venv name ourselves instead of letting each venv's activate script
+# prepend to PS1 (some Python versions' templates produce "((name) )").
+export VIRTUAL_ENV_DISABLE_PROMPT=1
+
 update_prompt() {
- PROMPT='%{%B%}[%D{%H:%M:%S}]%{%b%} %{$fg[magenta]%}%{%B%}%n%{%b%}%{$reset_color%}@%{$fg[cyan]%}%{%B%}%m%{%b%} %{$fg[yellow]%}%{%B%}%~ %{%b%}%{$reset_color%}$(parse_git_branch)>> '
+ PROMPT='${VIRTUAL_ENV:+(${VIRTUAL_ENV:t}) }%{%B%}[%D{%H:%M:%S}]%{%b%} %{$fg[magenta]%}%{%B%}%n%{%b%}%{$reset_color%}@%{$fg[cyan]%}%{%B%}%m%{%b%} %{$fg[yellow]%}%{%B%}%~ %{%b%}%{$reset_color%}$(parse_git_branch)>> '
 }
 
 update_prompt
