@@ -15,7 +15,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
         map("gd", vim.lsp.buf.definition, "Go to definition")
         map("gD", vim.lsp.buf.declaration, "Go to declaration")
         map("gi", vim.lsp.buf.implementation, "Go to implementation")
-        map("K", vim.lsp.buf.hover, "Hover")
+        map("K", require("config.peek").open, "Hover, definition, last assignment")
 
         -- nowait: Neovim's own grr, grn, gra... start with gr, so without it
         -- gr waits 'timeoutlen' for a longer mapping before running.

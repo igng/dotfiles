@@ -48,6 +48,13 @@ opt.updatetime = 500
 vim.api.nvim_create_autocmd("CursorHold", {
     group = vim.api.nvim_create_augroup("DiagnosticFloat", { clear = true }),
     callback = function()
+        -- Don't replace an open K popup (config/peek.lua, focus_id "peek").
+        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            if vim.w[win].peek then
+                return
+            end
+        end
+
         vim.diagnostic.open_float(nil, {
             focus = false,
             scope = "line",
