@@ -22,6 +22,9 @@ return {
 					-- Large codebases have their own include conventions:
 					-- don't let completion insert #includes on its own.
 					"--header-insertion=never",
+					-- Accepting a function inserts just "name()": the parameters are
+					-- shown in blink's signature popup instead of as placeholders.
+					"--function-arg-placeholders=0",
 					-- Keep preambles in RAM: faster reparsing, more memory.
 					"--pch-storage=memory",
 					-- For cross or custom compilers (e.g. in the devcontainer),
